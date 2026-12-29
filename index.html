@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ thống Trắc nghiệm Tin học 12 – 5 Chế độ</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-2: #0284c7;
+      --accent: #a78bfa;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 16px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(56,189,248,0.12), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(167,139,250,0.12), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      border-color: transparent;
+      color: #06121f;
+    }
+    button.accent {
+      background: linear-gradient(135deg, #a78bfa, #7c3aed);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    button.ghost {
+      background: transparent;
+    }
+
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+
+    .grid-modes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+      font-weight: 700;
+    }
+    .mode-card h3 {
+      margin: 8px 0 6px;
+      font-size: 1.05rem;
+    }
+    .mode-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .mode-meta {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .segmented button.active {
+      background: var(--primary);
+      color: #06121f;
+      border-color: transparent;
+    }
+
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 10px 0 16px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    .q-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin: 0 0 16px;
+      white-space: pre-wrap;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .option-btn.correct {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: #dcfce7;
+    }
+    .option-btn.wrong {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+      color: #fee2e2;
+    }
+    .opt-id {
+      font-weight: 800;
+      color: var(--primary);
+      min-width: 24px;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+    .feedback.ok { background: var(--ok-bg); border: 1px solid rgba(34,197,94,0.45); color: #bbf7d0; }
+    .feedback.bad { background: var(--bad-bg); border: 1px solid rgba(239,68,68,0.45); color: #fecaca; }
+    .feedback.warn { background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.45); color: #fde68a; }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: 7px;
+      margin-top: 14px;
+    }
+    .pal-btn {
+      padding: 8px 0;
+      font-size: 0.84rem;
+      border-radius: 10px;
+      position: relative;
+    }
+    .pal-btn.current { outline: 2px solid var(--primary); }
+    .pal-btn.answered { background: rgba(56, 189, 248, 0.22); border-color: var(--primary); }
+    .pal-btn.is-correct { background: var(--ok-bg); border-color: var(--ok); }
+    .pal-btn.is-wrong { background: var(--bad-bg); border-color: var(--bad); }
+    .pal-btn.flagged::after {
+      content: "★";
+      position: absolute;
+      top: -5px;
+      right: 2px;
+      font-size: 0.7rem;
+      color: var(--warn);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-box .val { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+    .stat-box .lbl { font-size: 0.82rem; color: var(--muted); }
+
+    .review-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .review-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+    label.toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>QuizHub Tin học 12 – 5 Chế độ</h1>
+        <p id="bankSummary">Đang tải ngân hàng câu hỏi...</p>
+      </div>
+      <div class="top-actions">
+        <button class="ghost" id="btnHome">Trang chủ</button>
+        <button id="btnOpenImport">Nhập/Xuất JSON</button>
+      </div>
+    </header>
+
+    <div class="notice" id="dataNotice"></div>
+
+    <!-- MÀN HÌNH 1: TRANG CHỦ -->
+    <section id="viewHome">
+      <div class="grid-modes" id="modesGrid"></div>
+    </section>
+
+    <!-- MÀN HÌNH 2: CHỌN PHẦN (CHẾ ĐỘ 1 & 2) -->
+    <section id="viewParts" class="hidden">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2 id="partsTitle" style="margin:0;">Chọn phần làm bài</h2>
+            <p id="partsSubtitle" style="margin:4px 0 0;color:var(--muted);font-size:0.9rem;"></p>
+          </div>
+          <div class="segmented" role="group" aria-label="Cách chia phần">
+            <button id="split45" class="active" onclick="setSplitSize(45)">Chia 45 câu/phần</button>
+            <button id="split90" onclick="setSplitSize(90)">Chia 90 câu/phần</button>
+          </div>
+        </div>
+        <div class="parts-grid" id="partsGrid"></div>
+        <div class="nav-row">
+          <button onclick="showHome()">← Quay lại trang chủ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: LÀM BÀI -->
+    <section id="viewQuiz" class="hidden">
+      <div class="card">
+        <div class="q-meta">
+          <div>
+            <strong id="quizModeName"></strong> · <span id="quizScopeName"></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+            <label class="toggle" id="shuffleOptWrap">
+              <input type="checkbox" id="chkShuffleOptions" onchange="toggleShuffleOptions(this.checked)" />
+              Xáo trộn phương án
+            </label>
+            <span id="quizCounter">Câu 1 / 1</span>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="q-meta">
+          <span id="quizCategory"></span>
+          <span id="quizStatusTag">Chưa trả lời</span>
+        </div>
+
+        <p class="q-text" id="questionText"></p>
+        <div class="options" id="optionsContainer"></div>
+        <div id="feedbackBox"></div>
+
+        <div class="nav-row">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="btnPrev" onclick="prevQuestion()">← Câu trước</button>
+            <button id="btnNext" onclick="nextQuestion()">Câu tiếp theo →</button>
+            <button id="btnFlag" onclick="toggleFlagCurrent()">Đánh dấu xem lại</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="primary hidden" id="btnSubmitExam" onclick="openSubmitModal()">Nộp bài</button>
+            <button class="accent" id="btnFinishPractice" onclick="finishAttempt()">Xem tổng kết</button>
+          </div>
+        </div>
+
+        <div class="palette" id="paletteGrid"></div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 4: KẾT QUẢ -->
+    <section id="viewResult" class="hidden">
+      <div class="card">
+        <h2 id="resultTitle" style="margin:0 0 4px;">Kết quả làm bài</h2>
+        <p id="resultScope" style="margin:0;color:var(--muted);"></p>
+        <div class="stats-grid" id="resultStats"></div>
+        <div class="nav-row">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="primary" onclick="retryCurrentAttempt()">Làm lại</button>
+            <button id="btnBackToParts" class="hidden" onclick="openPartsScreen(currentAttempt.mode)">Chọn phần khác</button>
+            <button onclick="showHome()">Trang chủ</button>
+          </div>
+          <button onclick="toggleReviewList()">Mở/Đóng bảng tổng hợp câu hỏi</button>
+        </div>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL XÁC NHẬN NỘP BÀI -->
+  <div class="modal-backdrop" id="submitModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">Xác nhận nộp bài</h3>
+      <p id="submitSummaryText" style="color:var(--muted);"></p>
+      <div class="nav-row">
+        <button onclick="closeSubmitModal()">Tiếp tục làm</button>
+        <button class="primary" onclick="confirmSubmitExam()">Xác nhận nộp bài</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NHẬP/XUẤT JSON -->
+  <div class="modal-backdrop" id="ioModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">Nhập / Xuất ngân hàng câu hỏi (JSON)</h3>
+      <p style="color:var(--muted);font-size:0.88rem;">
+        Dán mảng JSON đúng cấu trúc <code>questionBank</code> để cập nhật toàn bộ hệ thống mà không sửa code.
+      </p>
+      <textarea id="jsonTextarea"></textarea>
+      <div class="nav-row">
+        <div style="display:flex;gap:8px;">
+          <button onclick="copyBankJson()">Sao chép JSON</button>
+          <button class="danger" onclick="resetBankDefault()">Khôi phục gốc</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="closeIoModal()">Đóng</button>
+          <button class="primary" onclick="applyImportedJson()">Áp dụng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. NGÂN HÀNG DỮ LIỆU GỐC BẤT BIẾN (78 CÂU ĐỌC RÕ + CÓ GẠCH CHÂN ĐỎ,
+    //    CÂU 79-80 GẮN CỜ needsReview VÌ CHƯA THẤY GẠCH CHÂN ĐỎ RÕ TRONG ẢNH)
+    // =========================================================================
+    const RAW_QUESTION_BANK = [
+      // Trang 1 (Câu 1 - 13)
+      { id: "q001", originalIndex: 1, category: "AI & Xã hội số", question: "Khả năng nào giúp AI làm việc ngày càng tốt hơn nhờ kinh nghiệm?", options: [{id:"A",text:"Suy luận"},{id:"B",text:"Học (học hỏi từ dữ liệu)"},{id:"C",text:"Nhận thức"},{id:"D",text:"Giao tiếp"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 1 - Câu 1" },
+      { id: "q002", originalIndex: 2, category: "AI & Xã hội số", question: "Camera đọc biển số xe tự động chủ yếu sử dụng lĩnh vực nào của AI?", options: [{id:"A",text:"Xử lí giọng nói"},{id:"B",text:"Xử lí ngôn ngữ"},{id:"C",text:"Thị giác máy tính"},{id:"D",text:"Điều khiển rô-bốt"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 1 - Câu 2" },
+      { id: "q003", originalIndex: 3, category: "AI & Xã hội số", question: "Một hệ thống AI chỉ được huấn luyện để nhận biết thư rác thuộc loại AI nào?", options: [{id:"A",text:"AI hẹp"},{id:"B",text:"AI tổng quát"},{id:"C",text:"AI mạnh"},{id:"D",text:"Siêu trí tuệ"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 1 - Câu 3" },
+      { id: "q004", originalIndex: 4, category: "AI & Xã hội số", question: "AI dựa vào thông tin đã có để đưa ra kết luận. Đây là khả năng nào?", options: [{id:"A",text:"Nhận thức"},{id:"B",text:"Học"},{id:"C",text:"Suy luận"},{id:"D",text:"Vận động"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 1 - Câu 4" },
+      { id: "q005", originalIndex: 5, category: "AI & Xã hội số", question: "Việc làm nào cho thấy AI có khả năng xử lí ngôn ngữ?", options: [{id:"A",text:"Nhận dạng khuôn mặt"},{id:"B",text:"Tóm tắt văn bản theo yêu cầu"},{id:"C",text:"Phân loại ảnh"},{id:"D",text:"Nhận diện vật cản"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 1 - Câu 5" },
+      { id: "q006", originalIndex: 6, category: "AI & Xã hội số", question: "Hệ thống học máy khác chương trình chỉ làm theo các quy tắc có sẵn ở điểm nào?", options: [{id:"A",text:"Không cần thuật toán"},{id:"B",text:"Không cần dữ liệu"},{id:"C",text:"Luôn cho kết quả đúng"},{id:"D",text:"Có thể học từ các mẫu dữ liệu"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 1 - Câu 6" },
+      { id: "q007", originalIndex: 7, category: "AI & Xã hội số", question: "Ứng dụng nào sau đây là chatbot AI?", options: [{id:"A",text:"Notepad"},{id:"B",text:"WinRAR"},{id:"C",text:"ChatGPT"},{id:"D",text:"Paint"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 1 - Câu 7" },
+      { id: "q008", originalIndex: 8, category: "AI & Xã hội số", question: "Việc làm nào là ví dụ về AI tạo sinh?", options: [{id:"A",text:"Phân loại thư rác"},{id:"B",text:"Tạo ảnh từ mô tả"},{id:"C",text:"Đếm xe trong ảnh"},{id:"D",text:"Dự báo nhiệt độ"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 1 - Câu 8" },
+      { id: "q009", originalIndex: 9, category: "AI & Xã hội số", question: "Một ứng dụng đề xuất phim dựa trên những phim em đã xem. Mục đích chính là gì?", options: [{id:"A",text:"Mã hóa phim"},{id:"B",text:"Kiểm tra bản quyền"},{id:"C",text:"Nén video"},{id:"D",text:"Đề xuất phim phù hợp với sở thích người xem"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 1 - Câu 9" },
+      { id: "q010", originalIndex: 10, category: "AI & Xã hội số", question: "AI tạo sinh có thể gây ra rủi ro nào về thông tin?", options: [{id:"A",text:"Tạo nội dung giả mạo"},{id:"B",text:"Tăng độ phân giải ảnh"},{id:"C",text:"Tăng dung lượng lưu trữ"},{id:"D",text:"Giảm kích thước tệp"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 1 - Câu 10" },
+      { id: "q011", originalIndex: 11, category: "AI & Xã hội số", question: "Vì sao bác sĩ vẫn cần kiểm tra kết quả phân tích ảnh y khoa của AI?", options: [{id:"A",text:"AI chỉ lưu trữ ảnh"},{id:"B",text:"AI không xử lí ảnh"},{id:"C",text:"AI có thể dự đoán sai"},{id:"D",text:"AI luôn thiếu dữ liệu đầu vào"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 1 - Câu 11" },
+      { id: "q012", originalIndex: 12, category: "AI & Xã hội số", question: "AI đưa ra một thông tin lịch sử chưa rõ nguồn. Em nên làm gì?", options: [{id:"A",text:"Hỏi lại chatbot rồi tin ngay"},{id:"B",text:"Tin nếu có nhiều lượt chia sẻ"},{id:"C",text:"Chỉ xem cách viết có hay không"},{id:"D",text:"Đối chiếu với tài liệu lịch sử đáng tin cậy"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 1 - Câu 12" },
+      { id: "q013", originalIndex: 13, category: "Mạng máy tính", question: "Để kết nối mạng máy tính của gia đình với Internet, người ta thường sử dụng thiết bị nào?", options: [{id:"A",text:"Hub"},{id:"B",text:"Switch"},{id:"C",text:"Router"},{id:"D",text:"Access Point"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 2 - Câu 13" },
+
+      // Trang 2 (Câu 14 - 27)
+      { id: "q014", originalIndex: 14, category: "Mạng máy tính", question: "Trong phòng máy tính, Switch dựa vào địa chỉ nào để chuyển dữ liệu đến đúng máy tính cần nhận?", options: [{id:"A",text:"IP"},{id:"B",text:"MAC"},{id:"C",text:"Tên miền"},{id:"D",text:"Cổng TCP"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 2 - Câu 14" },
+      { id: "q015", originalIndex: 15, category: "Mạng máy tính", question: "Khi nhận tín hiệu, Hub truyền tín hiệu như thế nào?", options: [{id:"A",text:"Truyền tín hiệu ra các cổng còn lại"},{id:"B",text:"Chọn đường đi dựa vào địa chỉ IP"},{id:"C",text:"Chuyển tên miền thành địa chỉ IP"},{id:"D",text:"Dựa vào địa chỉ MAC để chỉ gửi đến cổng đích"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 2 - Câu 15" },
+      { id: "q016", originalIndex: 16, category: "Mạng máy tính", question: "Access Point (AP) thông thường có chức năng chính nào?", options: [{id:"A",text:"Thay thế mọi Router"},{id:"B",text:"Chỉ kết nối các thiết bị có dây"},{id:"C",text:"Chuyển tên miền thành địa chỉ IP"},{id:"D",text:"Cho thiết bị kết nối Wi-Fi vào mạng LAN"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 2 - Câu 16" },
+      { id: "q017", originalIndex: 17, category: "Mạng máy tính", question: "Thiết bị nào chuyển đổi tín hiệu cho phù hợp với đường truyền của nhà cung cấp Internet?", options: [{id:"A",text:"Switch"},{id:"B",text:"Modem"},{id:"C",text:"Hub"},{id:"D",text:"Access Point"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 2 - Câu 17" },
+      { id: "q018", originalIndex: 18, category: "Mạng máy tính", question: "Phòng thực hành cần kết nối 20 máy tính và một Router bằng cáp mạng. Nên chọn thiết bị nào?", options: [{id:"A",text:"Switch 24 cổng"},{id:"B",text:"Switch 8 cổng"},{id:"C",text:"AP một cổng Ethernet"},{id:"D",text:"Modem một cổng Ethernet"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 2 - Câu 18" },
+      { id: "q019", originalIndex: 19, category: "Mạng máy tính", question: "Phòng máy của trường đã có mạng dây. Để học sinh có thể kết nối Wi-Fi bằng điện thoại hoặc máy tính xách tay mà không cần thay Router, nhà trường nên làm gì?", options: [{id:"A",text:"Thay Switch bằng Hub"},{id:"B",text:"Lắp thêm Modem"},{id:"C",text:"Thay Router bằng Hub"},{id:"D",text:"Lắp thêm Access Point (thiết bị phát Wi-Fi) vào mạng LAN"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 2 - Câu 19" },
+      { id: "q020", originalIndex: 20, category: "Mạng máy tính", question: "Giao thức nào giúp chuyển tên miền của một website thành địa chỉ IP?", options: [{id:"A",text:"HTTP"},{id:"B",text:"TCP"},{id:"C",text:"DNS"},{id:"D",text:"IP"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 2 - Câu 20" },
+      { id: "q021", originalIndex: 21, category: "Mạng máy tính", question: "Địa chỉ IPv4 có độ dài bao nhiêu bit?", options: [{id:"A",text:"32"},{id:"B",text:"48"},{id:"C",text:"64"},{id:"D",text:"128"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 2 - Câu 21" },
+      { id: "q022", originalIndex: 22, category: "Mạng máy tính", question: "Khi truyền tệp qua mạng, TCP có vai trò gì?", options: [{id:"A",text:"Phân giải tên miền"},{id:"B",text:"Định địa chỉ IP"},{id:"C",text:"Hiển thị nội dung web"},{id:"D",text:"Giúp dữ liệu được truyền tin cậy và đúng thứ tự"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 2 - Câu 22" },
+      { id: "q023", originalIndex: 23, category: "Mạng máy tính", question: "Giao thức nào dùng để trao đổi dữ liệu web an toàn qua kết nối TLS?", options: [{id:"A",text:"FTP"},{id:"B",text:"HTTPS"},{id:"C",text:"SMTP"},{id:"D",text:"DNS"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 2 - Câu 23" },
+      { id: "q024", originalIndex: 24, category: "Mạng máy tính", question: "Giao thức IP có nhiệm vụ chính nào?", options: [{id:"A",text:"Đảm bảo mọi gói đến đích"},{id:"B",text:"Mã hóa nội dung"},{id:"C",text:"Xác định địa chỉ và chuyển gói tin qua mạng"},{id:"D",text:"Phân giải tên miền"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 2 - Câu 24" },
+      { id: "q025", originalIndex: 25, category: "Mạng máy tính", question: "Hai máy tính trong cùng mạng LAN được gán cùng địa chỉ IPv4. Điều gì có thể xảy ra?", options: [{id:"A",text:"Xung đột địa chỉ IP"},{id:"B",text:"Tự tăng băng thông"},{id:"C",text:"Tự đổi MAC"},{id:"D",text:"Tự đổi mặt nạ mạng"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 2 - Câu 25" },
+      { id: "q026", originalIndex: 26, category: "Mạng máy tính", question: "Máy tính vào được website bằng địa chỉ IP nhưng không vào được bằng tên miền. Nên kiểm tra cài đặt nào trước?", options: [{id:"A",text:"Cấu hình SMTP"},{id:"B",text:"Cài đặt DNS"},{id:"C",text:"Quyền chia sẻ tệp"},{id:"D",text:"Cấu hình máy in"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 2 - Câu 26" },
+      { id: "q027", originalIndex: 27, category: "Mạng máy tính", question: "Khi được cấp quyền Read (đọc) đối với thư mục chia sẻ, em có thể làm gì?", options: [{id:"A",text:"Đọc tệp"},{id:"B",text:"Sửa tệp"},{id:"C",text:"Xóa tệp"},{id:"D",text:"Thay quyền truy cập"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 2 - Câu 27" },
+
+      // Trang 3 (Câu 28 - 38)
+      { id: "q028", originalIndex: 28, category: "Mạng máy tính", question: "Tính năng nào của Windows giúp máy tính tìm thấy các thiết bị khác trong mạng?", options: [{id:"A",text:"Disk Cleanup"},{id:"B",text:"Network Discovery"},{id:"C",text:"Task Manager"},{id:"D",text:"File History"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 3 - Câu 28" },
+      { id: "q029", originalIndex: 29, category: "Mạng máy tính", question: "Phòng giáo viên có một máy in hỗ trợ kết nối mạng. Để nhiều giáo viên có thể in tài liệu từ máy tính của mình, giải pháp nào phù hợp nhất?", options: [{id:"A",text:"Kết nối máy in vào mạng LAN để các máy tính cùng sử dụng."},{id:"B",text:"Mua riêng một máy in cho mỗi giáo viên."},{id:"C",text:"Chuyển dây kết nối máy in lần lượt sang từng máy tính."},{id:"D",text:"Sao chép tất cả tài liệu cần in vào USB."}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 3 - Câu 29" },
+      { id: "q030", originalIndex: 30, category: "Mạng máy tính", question: "Giáo viên tạo một thư mục trên Google Drive để học sinh nộp bài. Để học sinh không sửa hoặc xóa bài của nhau, giáo viên nên làm gì?", options: [{id:"A",text:"Cho tất cả học sinh quyền chỉnh sửa."},{id:"B",text:"Chỉ cho học sinh quyền xem."},{id:"C",text:"Tắt chức năng chia sẻ."},{id:"D",text:"Tạo thư mục riêng và cấp quyền cho từng học sinh."}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 3 - Câu 30" },
+      { id: "q031", originalIndex: 31, category: "Mạng máy tính", question: "Nam gửi đường liên kết tài liệu trên Google Drive cho Lan, nhưng Lan nhận được thông báo chưa có quyền truy cập. Nam cần làm gì?", options: [{id:"A",text:"Đổi tên tài liệu."},{id:"B",text:"Kiểm tra và cấp quyền truy cập cho Lan."},{id:"C",text:"Khởi động lại máy tính."},{id:"D",text:"Thay đổi định dạng tài liệu."}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 3 - Câu 31" },
+      { id: "q032", originalIndex: 32, category: "Đạo đức & Pháp luật số", question: "Giao tiếp trên mạng có lợi ích nào sau đây?", options: [{id:"A",text:"Luôn thấy biểu cảm"},{id:"B",text:"Bảo mật tuyệt đối"},{id:"C",text:"Mở rộng quan hệ xã hội"},{id:"D",text:"Không cần thiết bị"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 3 - Câu 32" },
+      { id: "q033", originalIndex: 33, category: "Đạo đức & Pháp luật số", question: "Vì sao nhắn tin bằng chữ đôi khi dễ gây hiểu nhầm hơn nói chuyện trực tiếp?", options: [{id:"A",text:"Không thể hiện đầy đủ giọng điệu và nét mặt"},{id:"B",text:"Không thể lưu trữ"},{id:"C",text:"Luôn bị mã hóa sai"},{id:"D",text:"Không thể gửi phản hồi"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 3 - Câu 33" },
+      { id: "q034", originalIndex: 34, category: "Đạo đức & Pháp luật số", question: "Một người bạn thường xuyên đăng tin chưa được kiểm chứng. Em nên ứng xử thế nào?", options: [{id:"A",text:"Chế giễu bạn công khai"},{id:"B",text:"Chia sẻ tiếp sang nhóm khác"},{id:"C",text:"Loại bạn khỏi nhóm ngay"},{id:"D",text:"Nhắn riêng, giải thích và khuyên bạn kiểm chứng"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 3 - Câu 34" },
+      { id: "q035", originalIndex: 35, category: "Đạo đức & Pháp luật số", question: "Việc làm nào thể hiện sự tôn trọng quyền tác giả khi sử dụng nội dung trên mạng?", options: [{id:"A",text:"Xóa tên tác giả"},{id:"B",text:"Sử dụng nội dung đúng giấy phép"},{id:"C",text:"Đổi tên tệp để nhận sở hữu"},{id:"D",text:"Sao chép mọi ảnh miễn phí"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 3 - Câu 35" },
+      { id: "q036", originalIndex: 36, category: "Đạo đức & Pháp luật số", question: "Khi dùng tài khoản ẩn danh trên mạng, người dùng có trách nhiệm như thế nào?", options: [{id:"A",text:"Không phải chịu trách nhiệm"},{id:"B",text:"Chỉ chịu trách nhiệm khi dùng tên thật"},{id:"C",text:"Vẫn chịu trách nhiệm về hành vi của mình"},{id:"D",text:"Không cần tuân thủ quy tắc ứng xử"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 3 - Câu 36" },
+      { id: "q037", originalIndex: 37, category: "Đạo đức & Pháp luật số", question: "Nhóm lớp nhận được tin đổi lịch thi từ tài khoản lạ. Em nên làm gì trước khi chia sẻ?", options: [{id:"A",text:"Kiểm tra thông báo chính thức của trường"},{id:"B",text:"Chia sẻ ngay kèm lời đồn"},{id:"C",text:"Tin ngay nếu nhiều người chuyển tiếp"},{id:"D",text:"Chỉ hỏi người đã chuyển tin"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 3 - Câu 37" },
+      { id: "q038", originalIndex: 38, category: "Đạo đức & Pháp luật số", question: "Nếu ảnh của em bị chỉnh sửa rồi đăng lên mạng để chế giễu, em nên làm gì?", options: [{id:"A",text:"Đăng ảnh trả đũa"},{id:"B",text:"Lưu bằng chứng, báo cáo bài đăng và nhờ hỗ trợ"},{id:"C",text:"Chia sẻ lại rộng rãi"},{id:"D",text:"Công khai dữ liệu người đăng"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 3 - Câu 38" },
+
+      // Trang 6 (IMG_0811: Câu 39 - 52)
+      { id: "q039", originalIndex: 39, category: "Đạo đức & Pháp luật số", question: "Hành động nào giúp bảo vệ quyền riêng tư của người khác?", options: [{id:"A",text:"Xin phép trước khi đăng số điện thoại của người khác"},{id:"B",text:"Đăng danh sách số điện thoại nhóm"},{id:"C",text:"Chia sẻ mật khẩu chung"},{id:"D",text:"Đăng ảnh riêng tư không hỏi ý kiến"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 6 (IMG_0811) - Câu 39" },
+      { id: "q040", originalIndex: 40, category: "HTML cơ bản", question: "Trong HTML, thẻ nào chứa nội dung chính được hiển thị trên trang web?", options: [{id:"A",text:"<head>"},{id:"B",text:"<body>"},{id:"C",text:"<title>"},{id:"D",text:"<meta>"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 6 (IMG_0811) - Câu 40" },
+      { id: "q041", originalIndex: 41, category: "HTML cơ bản", question: "Lan thiết kế trang web giới thiệu trường học và muốn dòng chữ “Trường em” xuất hiện trên thẻ trình duyệt. Lan cần sử dụng đoạn mã HTML nào?", options: [{id:"A",text:"<h1>Trường em</h1>"},{id:"B",text:"<p>Trường em</p>"},{id:"C",text:"<title>Trường em</title>"},{id:"D",text:"<strong>Trường em</strong>"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 6 (IMG_0811) - Câu 41" },
+      { id: "q042", originalIndex: 42, category: "HTML cơ bản", question: "Dòng lệnh nào dùng để khai báo tài liệu HTML5?", options: [{id:"A",text:"<!DOCTYPE html>"},{id:"B",text:"<html type=\"doctype\">"},{id:"C",text:"<meta html>"},{id:"D",text:"<head html>"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 6 (IMG_0811) - Câu 42" },
+      { id: "q043", originalIndex: 43, category: "HTML cơ bản", question: "Nam muốn tạo một đoạn văn có nội dung “Chào bạn!” được in đậm trên trang web. Đoạn mã HTML nào viết đúng?", options: [{id:"A",text:"<p><strong>Chào bạn!</p></strong>"},{id:"B",text:"<p><strong>Chào bạn!<strong></p>"},{id:"C",text:"<p><strong>Chào bạn!</p>"},{id:"D",text:"<p><strong>Chào bạn!</strong></p>"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 6 (IMG_0811) - Câu 43" },
+      { id: "q044", originalIndex: 44, category: "HTML cơ bản", question: "Khi thiết kế trang web giới thiệu lớp 12A1, Nam muốn tạo tiêu đề lớn nhất với nội dung “Chào mừng đến với lớp 12A1”. Nam cần sử dụng thẻ HTML nào?", options: [{id:"A",text:"<p>"},{id:"B",text:"<h1>"},{id:"C",text:"<br>"},{id:"D",text:"<title>"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 6 (IMG_0811) - Câu 44" },
+      { id: "q045", originalIndex: 45, category: "HTML cơ bản", question: "Thẻ HTML nào dùng để tạo một đoạn văn?", options: [{id:"A",text:"<p>"},{id:"B",text:"<br>"},{id:"C",text:"<h1>"},{id:"D",text:"<hr>"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 6 (IMG_0811) - Câu 45" },
+      { id: "q046", originalIndex: 46, category: "HTML cơ bản", question: "Đoạn mã H<sub>2</sub>O sẽ hiển thị như thế nào?", options: [{id:"A",text:"H²O"},{id:"B",text:"H2O với số 2 in đậm"},{id:"C",text:"H2O với số 2 in nghiêng"},{id:"D",text:"H₂O"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 6 (IMG_0811) - Câu 46" },
+      { id: "q047", originalIndex: 47, category: "HTML cơ bản", question: "Để hiển thị biểu thức x² + y², em dùng đoạn mã HTML nào?", options: [{id:"A",text:"x<sub>2</sub> + y<sub>2</sub>"},{id:"B",text:"x<sup>2</sup> + y<sup>2</sup>"},{id:"C",text:"x<strong>2</strong> + y<strong>2</strong>"},{id:"D",text:"x<em>2</em> + y<em>2</em>"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 6 (IMG_0811) - Câu 47" },
+      { id: "q048", originalIndex: 48, category: "HTML cơ bản", question: "Thẻ HTML nào dùng để đánh dấu nội dung quan trọng (thường hiển thị chữ đậm)?", options: [{id:"A",text:"<sub>"},{id:"B",text:"<sup>"},{id:"C",text:"<strong>"},{id:"D",text:"<br>"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 6 (IMG_0811) - Câu 48" },
+      { id: "q049", originalIndex: 49, category: "HTML cơ bản", question: "Muốn xuống dòng mà vẫn ở trong cùng một đoạn văn, em dùng thẻ nào?", options: [{id:"A",text:"<br>"},{id:"B",text:"<p>"},{id:"C",text:"<hr>"},{id:"D",text:"<h2>"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 6 (IMG_0811) - Câu 49" },
+      { id: "q050", originalIndex: 50, category: "HTML cơ bản", question: "Cặp thẻ nào dùng để tạo một mục trong danh sách HTML?", options: [{id:"A",text:"<ul></ul>"},{id:"B",text:"<li></li>"},{id:"C",text:"<ol></ol>"},{id:"D",text:"<tr></tr>"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 6 (IMG_0811) - Câu 50" },
+      { id: "q051", originalIndex: 51, category: "HTML cơ bản", question: "Danh sách <ol type=\"A\" start=\"3\"> có ba mục. Các mục được đánh dấu bằng những chữ cái nào?", options: [{id:"A",text:"A, B, C"},{id:"B",text:"3, 4, 5"},{id:"C",text:"C, D, E"},{id:"D",text:"c, d, e"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 6 (IMG_0811) - Câu 51" },
+      { id: "q052", originalIndex: 52, category: "HTML cơ bản", question: "Thẻ nào dùng để tạo một hàng trong bảng HTML?", options: [{id:"A",text:"<tr>"},{id:"B",text:"<td>"},{id:"C",text:"<th>"},{id:"D",text:"<table>"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 6 (IMG_0811) - Câu 52" },
+
+      // Trang 7 (IMG_0813: Câu 53 - 64)
+      { id: "q053", originalIndex: 53, category: "HTML nâng cao", question: "Trong bảng HTML, thuộc tính rowspan=\"2\" có tác dụng gì?", options: [{id:"A",text:"Gộp ô theo hai cột"},{id:"B",text:"Tạo hai bảng"},{id:"C",text:"Tạo hai ô riêng biệt"},{id:"D",text:"Gộp ô theo hai hàng"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 7 - Câu 53" },
+      { id: "q054", originalIndex: 54, category: "HTML nâng cao", question: "Một bảng có ba cột. Muốn ô tiêu đề ở hàng đầu gộp cả ba cột, em dùng đoạn mã nào?", options: [{id:"A",text:"<tr><th rowspan=\"3\">Điểm</th></tr>"},{id:"B",text:"<tr><th colspan=\"3\">Điểm</th></tr>"},{id:"C",text:"<tr><th colspan=\"2\">Điểm</th></tr>"},{id:"D",text:"<tr><td rowspan=\"2\">Điểm</td></tr>"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 7 - Câu 54" },
+      { id: "q055", originalIndex: 55, category: "HTML nâng cao", question: "Một bảng có ba cột, ô tiêu đề gộp bằng colspan=\"3\". Muốn thêm cột thứ tư, em cần sửa gì?", options: [{id:"A",text:"Đổi colspan thành 4 và thêm ô vào các hàng cần thiết"},{id:"B",text:"Chỉ đổi colspan thành 4"},{id:"C",text:"Chỉ thêm một hàng"},{id:"D",text:"Đổi rowspan thành 4"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 7 - Câu 55" },
+      { id: "q056", originalIndex: 56, category: "HTML nâng cao", question: "Trong thẻ <a>, thuộc tính nào xác định địa chỉ liên kết?", options: [{id:"A",text:"src"},{id:"B",text:"id"},{id:"C",text:"name"},{id:"D",text:"href"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 7 - Câu 56" },
+      { id: "q057", originalIndex: 57, category: "HTML nâng cao", question: "Khi tạo trang web, để người xem có thể nháy chuột vào dòng chữ “Xem thêm” và mở một trang web khác, em sử dụng thẻ HTML nào?", options: [{id:"A",text:"<p>"},{id:"B",text:"<a>"},{id:"C",text:"<img>"},{id:"D",text:"<h1>"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 7 - Câu 57" },
+      { id: "q058", originalIndex: 58, category: "HTML nâng cao", question: "Khi đọc báo điện tử, em nháy chuột vào tiêu đề một bài báo để xem nội dung chi tiết. Tiêu đề đó có chức năng gì?", options: [{id:"A",text:"Chèn hình ảnh."},{id:"B",text:"Phát âm thanh."},{id:"C",text:"Tạo siêu liên kết."},{id:"D",text:"Tạo bảng dữ liệu."}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 7 - Câu 58" },
+      { id: "q059", originalIndex: 59, category: "HTML nâng cao", question: "Lan muốn tạo liên kết đến trang web Google. Đoạn mã HTML nào đúng?", options: [{id:"A",text:"<a href=\"https://www.google.com\">Google</a>"},{id:"B",text:"<a src=\"https://www.google.com\">Google</a>"},{id:"C",text:"<p href=\"https://www.google.com\">Google</p>"},{id:"D",text:"<img src=\"https://www.google.com\">"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 7 - Câu 59" },
+      { id: "q060", originalIndex: 60, category: "HTML nâng cao", question: "Cho đoạn mã HTML: <a href=\"gioithieu.html\">Giới thiệu</a>. Khi nháy chuột vào chữ “Giới thiệu”, trình duyệt sẽ mở tệp nào?", options: [{id:"A",text:"index.html"},{id:"B",text:"lienhe.html"},{id:"C",text:"style.css"},{id:"D",text:"gioithieu.html"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 7 - Câu 60" },
+      { id: "q061", originalIndex: 61, category: "HTML nâng cao", question: "Thẻ HTML nào dùng để nhúng một trang web khác vào trang đang xem?", options: [{id:"A",text:"<audio>"},{id:"B",text:"<video>"},{id:"C",text:"<iframe>"},{id:"D",text:"<img>"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 7 - Câu 61" },
+      { id: "q062", originalIndex: 62, category: "HTML nâng cao", question: "Thuộc tính alt trong thẻ <img> dùng để làm gì?", options: [{id:"A",text:"Cung cấp văn bản thay thế cho ảnh"},{id:"B",text:"Đặt đường dẫn ảnh"},{id:"C",text:"Đặt kích thước ảnh"},{id:"D",text:"Đặt liên kết đích"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 7 - Câu 62" },
+      { id: "q063", originalIndex: 63, category: "HTML nâng cao", question: "Thuộc tính controls của thẻ <video> có tác dụng gì?", options: [{id:"A",text:"Tự phát"},{id:"B",text:"Lặp lại"},{id:"C",text:"Tắt tiếng"},{id:"D",text:"Hiển thị các nút điều khiển như phát, tạm dừng"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 7 - Câu 63" },
+      { id: "q064", originalIndex: 64, category: "HTML nâng cao", question: "Thẻ HTML nào dùng để chèn âm thanh vào trang web?", options: [{id:"A",text:"<video>"},{id:"B",text:"<audio>"},{id:"C",text:"<iframe>"},{id:"D",text:"<img>"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 7 - Câu 64" },
+
+      // Trang 6 (IMG_0810: Câu 65 - 78)
+      { id: "q065", originalIndex: 65, category: "HTML & CSS", question: "Lan muốn chèn hình ảnh logo.png vào trang web của lớp. Biết tệp ảnh và tệp HTML nằm trong cùng một thư mục. Đoạn mã nào đúng?", options: [{id:"A",text:"<img href=\"logo.png\">"},{id:"B",text:"<img source=\"logo.png\">"},{id:"C",text:"<img src=\"logo.png\">"},{id:"D",text:"<img alt=\"logo.png\">"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 6 (IMG_0810) - Câu 65" },
+      { id: "q066", originalIndex: 66, category: "HTML & CSS", question: "Thẻ HTML nào dùng để tạo một biểu mẫu?", options: [{id:"A",text:"<input>"},{id:"B",text:"<textarea>"},{id:"C",text:"<label>"},{id:"D",text:"<form>"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 6 (IMG_0810) - Câu 66" },
+      { id: "q067", originalIndex: 67, category: "HTML & CSS", question: "Khi tạo biểu mẫu đăng kí trên trang web, thẻ lệnh nào dùng để tạo nút gửi thông tin?", options: [{id:"A",text:"<input type=\"text\">"},{id:"B",text:"<input type=\"submit\">"},{id:"C",text:"<input type=\"checkbox\">"},{id:"D",text:"<input type=\"radio\">"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 6 (IMG_0810) - Câu 67" },
+      { id: "q068", originalIndex: 68, category: "HTML & CSS", question: "Hai nút radio trong cùng biểu mẫu có cùng thuộc tính name. Người dùng có thể chọn thế nào?", options: [{id:"A",text:"Luôn chọn cả hai nút"},{id:"B",text:"Không chọn được nút nào"},{id:"C",text:"Chỉ chọn được tối đa một nút"},{id:"D",text:"Bắt buộc chọn cả hai nút"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 6 (IMG_0810) - Câu 68" },
+      { id: "q069", originalIndex: 69, category: "HTML & CSS", question: "Trong biểu mẫu đăng kí sở thích, muốn người dùng chọn nhiều sở thích cùng lúc, em dùng kiểu input nào?", options: [{id:"A",text:"checkbox"},{id:"B",text:"password"},{id:"C",text:"text"},{id:"D",text:"submit"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 6 (IMG_0810) - Câu 69" },
+      { id: "q070", originalIndex: 70, category: "HTML & CSS", question: "Thẻ HTML nào tạo ô nhập văn bản nhiều dòng?", options: [{id:"A",text:"<label>"},{id:"B",text:"<input type=\"text\">"},{id:"C",text:"<option>"},{id:"D",text:"<textarea>"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 6 (IMG_0810) - Câu 70" },
+      { id: "q071", originalIndex: 71, category: "HTML & CSS", question: "Khi thiết kế biểu mẫu đăng nhập trên trang web, Nam muốn các kí tự mật khẩu được che đi khi người dùng nhập. Đoạn mã HTML nào đúng?", options: [{id:"A",text:"<input type=\"text\">"},{id:"B",text:"<input type=\"number\">"},{id:"C",text:"<input type=\"password\">"},{id:"D",text:"<input type=\"radio\">"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 6 (IMG_0810) - Câu 71" },
+      { id: "q072", originalIndex: 72, category: "HTML & CSS", question: "CSS chủ yếu dùng để làm gì khi xây dựng trang web?", options: [{id:"A",text:"Định dạng cách trình bày trang web"},{id:"B",text:"Thay thế nội dung HTML"},{id:"C",text:"Định tuyến mạng"},{id:"D",text:"Lưu dữ liệu biểu mẫu"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 6 (IMG_0810) - Câu 72" },
+      { id: "q073", originalIndex: 73, category: "HTML & CSS", question: "Nam muốn tất cả các đoạn văn trên trang web có chữ màu đỏ. Nam cần sử dụng quy tắc CSS nào?", options: [{id:"A",text:"p {color: blue;}"},{id:"B",text:"p {background-color: red;}"},{id:"C",text:"h1 {color: red;}"},{id:"D",text:"p {color: red;}"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 6 (IMG_0810) - Câu 73" },
+      { id: "q074", originalIndex: 74, category: "HTML & CSS", question: "Lan muốn sử dụng chung một tệp CSS để định dạng nhiều trang web. Lan cần sử dụng thẻ HTML nào để liên kết với tệp CSS đó?", options: [{id:"A",text:"<style>"},{id:"B",text:"<a>"},{id:"C",text:"<link>"},{id:"D",text:"<script>"}], correctAnswer: "C", explanation: "Đáp án gạch chân trong tài liệu: C.", sourceReference: "Trang 6 (IMG_0810) - Câu 74" },
+      { id: "q075", originalIndex: 75, category: "HTML & CSS", question: "Thẻ HTML nào dùng để viết CSS nội bộ?", options: [{id:"A",text:"<style>"},{id:"B",text:"<script>"},{id:"C",text:"<title>"},{id:"D",text:"<body>"}], correctAnswer: "A", explanation: "Đáp án gạch chân trong tài liệu: A.", sourceReference: "Trang 6 (IMG_0810) - Câu 75" },
+      { id: "q076", originalIndex: 76, category: "HTML & CSS", question: "Thuộc tính CSS nào dùng để đặt cỡ chữ?", options: [{id:"A",text:"font-family"},{id:"B",text:"font-weight"},{id:"C",text:"font-style"},{id:"D",text:"font-size"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 6 (IMG_0810) - Câu 76" },
+      { id: "q077", originalIndex: 77, category: "HTML & CSS", question: "Lan muốn sử dụng phông chữ Arial cho các đoạn văn trên trang web. Lan cần viết quy tắc CSS nào?", options: [{id:"A",text:"p {font-size: Arial;}"},{id:"B",text:"p {font-family: Arial;}"},{id:"C",text:"p {font-style: Arial;}"},{id:"D",text:"p {font-weight: Arial;}"}], correctAnswer: "B", explanation: "Đáp án gạch chân trong tài liệu: B.", sourceReference: "Trang 6 (IMG_0810) - Câu 77" },
+      { id: "q078", originalIndex: 78, category: "HTML & CSS", question: "Khai báo CSS text-align: justify; căn chữ như thế nào?", options: [{id:"A",text:"Căn trái"},{id:"B",text:"Căn phải"},{id:"C",text:"Căn giữa"},{id:"D",text:"Căn đều hai lề"}], correctAnswer: "D", explanation: "Đáp án gạch chân trong tài liệu: D.", sourceReference: "Trang 6 (IMG_0810) - Câu 78" },
+
+      // Ảnh xoay ngang (IMG_0809: Câu 79 - 80 chưa thấy gạch chân đỏ rõ -> gắn cờ needsReview)
+      { id: "q079", originalIndex: 79, category: "HTML & CSS", question: "Khai báo font-weight: bold; font-style: italic; làm chữ có dạng nào?", options: [{id:"A",text:"Chỉ in đậm"},{id:"B",text:"In đậm và in nghiêng"},{id:"C",text:"Chỉ in nghiêng"},{id:"D",text:"Không đậm, không nghiêng"}], correctAnswer: null, needsReview: true, explanation: "Chưa thấy gạch chân đỏ đáp án rõ trên ảnh IMG_0809.", sourceReference: "IMG_0809 - Câu 79" },
+      { id: "q080", originalIndex: 80, category: "HTML & CSS", question: "Muốn tiêu đề h2 có cỡ chữ 24px, in đậm và căn giữa, em dùng quy tắc CSS nào?", options: [{id:"A",text:"h2 {font-size:24px; font-style:italic; text-align:center;}"},{id:"B",text:"h1 {font-size:24px; font-weight:bold; text-align:center;}"},{id:"C",text:"h2 {font-size:24px; font-weight:bold; text-align:center;}"},{id:"D",text:"h2 {font-size:24px; font-weight:bold; text-align:left;}"}], correctAnswer: null, needsReview: true, explanation: "Chưa thấy gạch chân đỏ đáp án rõ trên ảnh IMG_0809.", sourceReference: "IMG_0809 - Câu 80" }
+    ];
+
+    const STORAGE_KEY_BANK = "quizhub_bank_v1";
+    const STORAGE_KEY_ATTEMPTS = "quizhub_attempts_v1";
+    const STORAGE_KEY_LAST30 = "quizhub_last30_ids_v1";
+
+    let questionBank = loadBank();
+    let splitSize = 45;
+    let pendingMode = null;
+    let currentAttempt = null;
+    let reviewExpanded = false;
+
+    const MODES = {
+      1: { id: 1, name: "Thi trắc nghiệm", badge: "Chế độ 1 · Chia phần", desc: "Chấm điểm sau khi nộp, cho phép đổi đáp án và đánh dấu xem lại." },
+      2: { id: 2, name: "Luyện tập toàn bộ", badge: "Chế độ 2 · Chia phần", desc: "Hiện đáp án đúng/sai và lời giải ngay sau lần chọn đầu tiên." },
+      3: { id: 3, name: "Luyện tập nhanh 20 câu", badge: "Chế độ 3 · Ngẫu nhiên", desc: "Chọn ngẫu nhiên 20 câu khác nhau từ toàn bộ ngân hàng." },
+      4: { id: 4, name: "Luyện tập theo thứ tự gốc", badge: "Chế độ 4 · Giữ nguyên", desc: "Giữ nguyên thứ tự câu hỏi và phương án A/B/C/D như tài liệu." },
+      5: { id: 5, name: "Luyện tập nhanh 30 câu", badge: "Chế độ 5 · Cân bằng dạng", desc: "30 câu phân bố tương đối đồng đều theo dạng, hạn chế lặp lại." }
+    };
+
+    // =========================================================================
+    // 2. CÁC HÀM XỬ LÝ DỮ LIỆU & THUẬT TOÁN
+    // =========================================================================
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadBank() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_BANK);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return deepClone(RAW_QUESTION_BANK);
+    }
+
+    function detectQuestionCount(bank = questionBank) {
+      return Array.isArray(bank) ? bank.length : 0;
+    }
+
+    function splitQuestions(bank = questionBank, size = splitSize) {
+      const sorted = [...bank].sort((a, b) => a.originalIndex - b.originalIndex);
+      const total = sorted.length;
+      const parts = [];
+      for (let i = 0; i < total; i += size) {
+        const slice = sorted.slice(i, i + size);
+        const startIdx = slice[0].originalIndex;
+        const endIdx = slice[slice.length - 1].originalIndex;
+        parts.push({
+          key: `part_${size}_${parts.length + 1}`,
+          partNumber: parts.length + 1,
+          label: `Phần ${parts.length + 1}`,
+          startIndex: startIdx,
+          endIndex: endIdx,
+          count: slice.length,
+          questions: slice
+        });
+      }
+      return parts;
+    }
+
+    function getPartQuestions(partKey, bank = questionBank, size = splitSize) {
+      if (partKey === "ALL") {
+        return [...bank].sort((a, b) => a.originalIndex - b.originalIndex);
+      }
+      const parts = splitQuestions(bank, size);
+      const found = parts.find(p => p.key === partKey);
+      return found ? found.questions : [];
+    }
+
+    function shuffleQuestions(list) {
+      const arr = deepClone(list);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function shuffleOptions(options) {
+      const arr = deepClone(options);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function selectRandomQuestions(bank, count) {
+      if (bank.length < count) return null;
+      return shuffleQuestions(bank).slice(0, count);
+    }
+
+    function selectBalancedQuestions(bank, count = 30) {
+      if (bank.length < count) return null;
+
+      let lastIds = [];
+      try {
+        lastIds = JSON.parse(localStorage.getItem(STORAGE_KEY_LAST30) || "[]");
+      } catch (e) {}
+      const lastSet = new Set(lastIds);
+
+      const groups = new Map();
+      for (const q of bank) {
+        const cat = q.category || "Khác";
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push(q);
+      }
+
+      const cats = [...groups.keys()];
+      const total = bank.length;
+      const quotas = new Map();
+      let allocated = 0;
+
+      // Phân bổ tỷ lệ theo số lượng từng dạng
+      const remainders = [];
+      for (const cat of cats) {
+        const exact = (groups.get(cat).length / total) * count;
+        const base = Math.floor(exact);
+        quotas.set(cat, base);
+        allocated += base;
+        remainders.push({ cat, rem: exact - base });
+      }
+      remainders.sort((a, b) => b.rem - a.rem);
+      for (let i = 0; i < count - allocated; i++) {
+        const c = remainders[i % remainders.length].cat;
+        quotas.set(c, quotas.get(c) + 1);
+      }
+
+      const selected = [];
+      const chosenIds = new Set();
+
+      // Ưu tiên câu chưa xuất hiện ở lượt gần nhất trong từng dạng
+      for (const cat of cats) {
+        const pool = shuffleQuestions(groups.get(cat));
+        const unseen = pool.filter(q => !lastSet.has(q.id));
+        const seen = pool.filter(q => lastSet.has(q.id));
+        const ordered = [...unseen, ...seen];
+
+        const need = quotas.get(cat);
+        let taken = 0;
+        for (const q of ordered) {
+          if (taken >= need) break;
+          if (!chosenIds.has(q.id)) {
+            selected.push(q);
+            chosenIds.add(q.id);
+            taken++;
+          }
+        }
+      }
+
+      // Bù nếu dạng nào thiếu
+      if (selected.length < count) {
+        const rest = shuffleQuestions(bank).filter(q => !chosenIds.has(q.id));
+        while (selected.length < count && rest.length > 0) {
+          selected.push(rest.pop());
+        }
+      }
+
+      const finalSet = shuffleQuestions(selected).slice(0, count);
+      try {
+        localStorage.setItem(STORAGE_KEY_LAST30, JSON.stringify(finalSet.map(q => q.id)));
+      } catch (e) {}
+      return finalSet;
+    }
+
+    function calculateScore(attempt) {
+      const totalQuestions = attempt.items.length;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+      let ungradedCount = 0;
+
+      for (const item of attempt.items) {
+        if (!item.selectedOptionId) {
+          unansweredCount++;
+        } else if (item.correctAnswer === null || item.correctAnswer === undefined) {
+          ungradedCount++;
+        } else if (item.selectedOptionId === item.correctAnswer) {
+          correctCount++;
+        } else {
+          wrongCount++;
+        }
+      }
+
+      const percentage = totalQuestions > 0 ? (correctCount / totalQuestions) * 100 : 0;
+      return {
+        totalQuestions,
+        correctCount,
+        wrongCount,
+        unansweredCount,
+        ungradedCount,
+        score: correctCount,
+        percentage
+      };
+    }
+
+    function loadAttemptsMap() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_ATTEMPTS) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAttemptState(attempt) {
+      const map = loadAttemptsMap();
+      map[attempt.attemptId] = attempt;
+      localStorage.setItem(STORAGE_KEY_ATTEMPTS, JSON.stringify(map));
+    }
+
+    function loadAttemptState(attemptId) {
+      const map = loadAttemptsMap();
+      return map[attemptId] || null;
+    }
+
+    // =========================================================================
+    // 3. ĐIỀU HƯỚNG & GIAO DIỆN
+    // =========================================================================
+    function hideAllViews() {
+      ["viewHome", "viewParts", "viewQuiz", "viewResult"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+    }
+
+    function renderHeaderNotice() {
+      const total = detectQuestionCount();
+      const reviewCount = questionBank.filter(q => q.needsReview || !q.correctAnswer).length;
+      document.getElementById("bankSummary").textContent =
+        `Ngân hàng gốc: ${total} câu hỏi · Chia mặc định: ${splitSize} câu/phần`;
+      const notice = document.getElementById("dataNotice");
+      if (reviewCount > 0) {
+        notice.classList.remove("hidden");
+        notice.innerHTML =
+          `⚠️ Đang nhúng <strong>${total}</strong> câu từ 7 ảnh đã gửi (thiếu file <code>tk.pdf</code> &amp; phần Đúng/Sai). ` +
+          `Có <strong>${reviewCount}</strong> câu chưa rõ đáp án gạch chân (Câu 79–80) được gắn cờ chưa chấm tự động để tránh đoán sai.`;
+      } else {
+        notice.classList.add("hidden");
+      }
+    }
+
+    function showHome() {
+      hideAllViews();
+      renderHeaderNotice();
+      const total = detectQuestionCount();
+      const grid = document.getElementById("modesGrid");
+      grid.innerHTML = "";
+
+      for (const modeId of [1, 2, 3, 4, 5]) {
+        const m = MODES[modeId];
+        let countText = `${total} câu`;
+        if (modeId === 3) countText = "20 câu / lượt";
+        if (modeId === 5) countText = "30 câu / lượt";
+
+        const el = document.createElement("div");
+        el.className = "card mode-card";
+        el.innerHTML = `
+          <div>
+            <span class="mode-badge">${m.badge}</span>
+            <h3>${m.name}</h3>
+            <p>${m.desc}</p>
+            <div class="mode-meta">Phạm vi: <strong>${countText}</strong></div>
+          </div>
+          <button class="primary" onclick="startMode(${modeId})">Bắt đầu</button>
+        `;
+        grid.appendChild(el);
+      }
+      document.getElementById("viewHome").classList.remove("hidden");
+    }
+
+    function startMode(modeId) {
+      if (modeId === 1 || modeId === 2) {
+        openPartsScreen(modeId);
+        return;
+      }
+      if (modeId === 3) {
+        if (questionBank.length < 20) {
+          alert("Không đủ câu hỏi (cần ít nhất 20 câu).");
+          return;
+        }
+        createAndStartAttempt({ mode: 3, scopeKey: "RAND20", scopeLabel: "Ngẫu nhiên 20 câu", shuffleOpt: true });
+        return;
+      }
+      if (modeId === 4) {
+        createAndStartAttempt({ mode: 4, scopeKey: "ORIG", scopeLabel: "Toàn bộ (Thứ tự gốc)", shuffleOpt: false });
+        return;
+      }
+      if (modeId === 5) {
+        if (questionBank.length < 30) {
+          alert("Không đủ dữ liệu (cần ít nhất 30 câu).");
+          return;
+        }
+        createAndStartAttempt({ mode: 5, scopeKey: "BAL30", scopeLabel: "Ngẫu nhiên 30 câu cân bằng", shuffleOpt: true });
+      }
+    }
+
+    function openPartsScreen(modeId) {
+      pendingMode = modeId;
+      hideAllViews();
+      const parts = splitQuestions(questionBank, splitSize);
+      const total = detectQuestionCount();
+
+      document.getElementById("partsTitle").textContent = `Chọn phần – ${MODES[modeId].name}`;
+      document.getElementById("partsSubtitle").textContent =
+        `Tổng ${total} câu · Đang chia ${splitSize} câu/phần theo originalIndex trước khi xáo trộn.`;
+
+      document.getElementById("split45").classList.toggle("active", splitSize === 45);
+      document.getElementById("split90").classList.toggle("active", splitSize === 90);
+
+      const grid = document.getElementById("partsGrid");
+      grid.innerHTML = "";
+
+      for (const p of parts) {
+        const card = document.createElement("div");
+        card.className = "card mode-card";
+        card.innerHTML = `
+          <div>
+            <span class="mode-badge">${p.label}</span>
+            <h3>Câu ${p.startIndex}–${p.endIndex}</h3>
+            <p>Số lượng: <strong>${p.count} câu</strong></p>
+          </div>
+          <button class="primary" onclick="startPartAttempt(${modeId}, '${p.key}', '${p.label} (Câu ${p.startIndex}–${p.endIndex})')">Bắt đầu ${p.label}</button>
+        `;
+        grid.appendChild(card);
+      }
+
+      const allCard = document.createElement("div");
+      allCard.className = "card mode-card";
+      allCard.innerHTML = `
+        <div>
+          <span class="mode-badge">Toàn bộ đề</span>
+          <h3>Câu 1–${total}</h3>
+          <p>Số lượng: <strong>${total} câu</strong></p>
+        </div>
+        <button class="accent" onclick="startPartAttempt(${modeId}, 'ALL', 'Toàn bộ đề (1–${total})')">Bắt đầu Toàn bộ đề</button>
+      `;
+      grid.appendChild(allCard);
+
+      document.getElementById("viewParts").classList.remove("hidden");
+    }
+
+    function setSplitSize(size) {
+      splitSize = size;
+      renderHeaderNotice();
+      if (pendingMode) openPartsScreen(pendingMode);
+    }
+
+    function startPartAttempt(modeId, partKey, scopeLabel) {
+      createAndStartAttempt({
+        mode: modeId,
+        scopeKey: `${partKey}_s${splitSize}`,
+        partKey,
+        splitSize,
+        scopeLabel,
+        shuffleOpt: false
+      });
+    }
+
+    function createAndStartAttempt(cfg) {
+      let rawList = [];
+      if (cfg.mode === 1 || cfg.mode === 2) {
+        const basePart = getPartQuestions(cfg.partKey, questionBank, cfg.splitSize);
+        rawList = shuffleQuestions(basePart);
+      } else if (cfg.mode === 3) {
+        rawList = selectRandomQuestions(questionBank, 20);
+      } else if (cfg.mode === 4) {
+        rawList = [...questionBank].sort((a, b) => a.originalIndex - b.originalIndex);
+      } else if (cfg.mode === 5) {
+        rawList = selectBalancedQuestions(questionBank, 30);
+      }
+
+      const items = rawList.map(q => ({
+        questionId: q.id,
+        originalIndex: q.originalIndex,
+        category: q.category,
+        question: q.question,
+        sourceOptions: deepClone(q.options),
+        displayOptions: cfg.shuffleOpt ? shuffleOptions(q.options) : deepClone(q.options),
+        correctAnswer: q.correctAnswer,
+        needsReview: Boolean(q.needsReview),
+        explanation: q.explanation || "",
+        sourceReference: q.sourceReference || "",
+        selectedOptionId: null,
+        flagged: false,
+        locked: false
+      }));
+
+      const attemptId = `att_m${cfg.mode}_${cfg.scopeKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      currentAttempt = {
+        attemptId,
+        mode: cfg.mode,
+        scopeKey: cfg.scopeKey,
+        partKey: cfg.partKey || null,
+        splitSize: cfg.splitSize || splitSize,
+        scopeLabel: cfg.scopeLabel,
+        shuffleOpt: Boolean(cfg.shuffleOpt),
+        currentIndex: 0,
+        submitted: false,
+        items,
+        createdAt: new Date().toISOString()
+      };
+
+      saveAttemptState(currentAttempt);
+      renderQuizView();
+    }
+
+    function retryCurrentAttempt() {
+      if (!currentAttempt) return showHome();
+      createAndStartAttempt({
+        mode: currentAttempt.mode,
+        scopeKey: currentAttempt.scopeKey,
+        partKey: currentAttempt.partKey,
+        splitSize: currentAttempt.splitSize,
+        scopeLabel: currentAttempt.scopeLabel,
+        shuffleOpt: currentAttempt.shuffleOpt
+      });
+    }
+
+    function toggleShuffleOptions(enabled) {
+      if (!currentAttempt || currentAttempt.mode === 4) return;
+      currentAttempt.shuffleOpt = enabled;
+      for (const item of currentAttempt.items) {
+        item.displayOptions = enabled ? shuffleOptions(item.sourceOptions) : deepClone(item.sourceOptions);
+      }
+      saveAttemptState(currentAttempt);
+      renderQuizView();
+    }
+
+    function renderQuizView() {
+      hideAllViews();
+      const att = currentAttempt;
+      const total = att.items.length;
+      const idx = att.currentIndex;
+      const item = att.items[idx];
+
+      document.getElementById("quizModeName").textContent = MODES[att.mode].name;
+      document.getElementById("quizScopeName").textContent = att.scopeLabel;
+      document.getElementById("quizCounter").textContent = `Câu ${idx + 1} / ${total}`;
+      document.getElementById("progressBar").style.width = `${((idx + 1) / total) * 100}%`;
+
+      const chk = document.getElementById("chkShuffleOptions");
+      const wrap = document.getElementById("shuffleOptWrap");
+      if (att.mode === 4) {
+        wrap.classList.add("hidden");
+      } else {
+        wrap.classList.remove("hidden");
+        chk.checked = att.shuffleOpt;
+        chk.disabled = att.submitted;
+      }
+
+      document.getElementById("quizCategory").textContent = `Dạng: ${item.category} · Gốc #${item.originalIndex}`;
+      document.getElementById("quizStatusTag").textContent = item.selectedOptionId ? "Đã trả lời" : "Chưa trả lời";
+      document.getElementById("questionText").textContent = item.question;
+
+      const optWrap = document.getElementById("optionsContainer");
+      optWrap.innerHTML = "";
+
+      for (const opt of item.displayOptions) {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+
+        const isSelected = item.selectedOptionId === opt.id;
+        const isCorrect = item.correctAnswer && opt.id === item.correctAnswer;
+
+        if (att.mode === 1) {
+          if (isSelected) btn.classList.add("selected");
+          if (att.submitted) {
+            btn.disabled = true;
+            if (isCorrect) btn.classList.add("correct");
+            else if (isSelected) btn.classList.add("wrong");
+          }
+        } else {
+          if (item.locked) {
+            btn.disabled = true;
+            if (isCorrect) btn.classList.add("correct");
+            else if (isSelected && item.correctAnswer) btn.classList.add("wrong");
+          }
+        }
+
+        btn.innerHTML = `<span class="opt-id">${opt.id}.</span><span>${escapeHtml(opt.text)}</span>`;
+        btn.onclick = () => selectOption(opt.id);
+        optWrap.appendChild(btn);
+      }
+
+      // Phản hồi đáp án
+      const fb = document.getElementById("feedbackBox");
+      fb.innerHTML = "";
+      if (att.mode !== 1 && item.locked) {
+        const div = document.createElement("div");
+        if (item.needsReview || !item.correctAnswer) {
+          div.className = "feedback warn";
+          div.textContent = `Đã ghi nhận lựa chọn ${item.selectedOptionId}. Câu này chưa có đáp án xác thực trong ảnh nên không chấm tự động.`;
+        } else if (item.selectedOptionId === item.correctAnswer) {
+          div.className = "feedback ok";
+          div.textContent = `Chính xác! Đáp án đúng là ${item.correctAnswer}. ${item.explanation}`;
+        } else {
+          div.className = "feedback bad";
+          div.textContent = `Chưa chính xác (bạn chọn ${item.selectedOptionId}). Đáp án đúng là ${item.correctAnswer}. ${item.explanation}`;
+        }
+        fb.appendChild(div);
+      }
+
+      document.getElementById("btnPrev").disabled = idx === 0;
+      document.getElementById("btnNext").disabled = idx === total - 1;
+      document.getElementById("btnFlag").textContent = item.flagged ? "★ Đã đánh dấu" : "Đánh dấu xem lại";
+
+      const btnSubmit = document.getElementById("btnSubmitExam");
+      const btnFinish = document.getElementById("btnFinishPractice");
+      if (att.mode === 1) {
+        btnSubmit.classList.remove("hidden");
+        btnSubmit.disabled = att.submitted;
+        btnFinish.textContent = att.submitted ? "Xem kết quả" : "Xem tạm tính";
+      } else {
+        btnSubmit.classList.add("hidden");
+        btnFinish.textContent = "Xem tổng kết";
+      }
+
+      renderPalette();
+      document.getElementById("viewQuiz").classList.remove("hidden");
+    }
+
+    function selectOption(optId) {
+      const att = currentAttempt;
+      const item = att.items[att.currentIndex];
+      if (att.submitted) return;
+
+      if (att.mode === 1) {
+        item.selectedOptionId = optId;
+      } else {
+        if (item.locked) return;
+        item.selectedOptionId = optId;
+        item.locked = true;
+      }
+      saveAttemptState(att);
+      renderQuizView();
+    }
+
+    function prevQuestion() {
+      if (currentAttempt && currentAttempt.currentIndex > 0) {
+        currentAttempt.currentIndex--;
+        saveAttemptState(currentAttempt);
+        renderQuizView();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentAttempt && currentAttempt.currentIndex < currentAttempt.items.length - 1) {
+        currentAttempt.currentIndex++;
+        saveAttemptState(currentAttempt);
+        renderQuizView();
+      }
+    }
+
+    function toggleFlagCurrent() {
+      const item = currentAttempt.items[currentAttempt.currentIndex];
+      item.flagged = !item.flagged;
+      saveAttemptState(currentAttempt);
+      renderQuizView();
+    }
+
+    function renderPalette() {
+      const pal = document.getElementById("paletteGrid");
+      pal.innerHTML = "";
+      const att = currentAttempt;
+
+      att.items.forEach((item, i) => {
+        const b = document.createElement("button");
+        b.className = "pal-btn";
+        b.textContent = i + 1;
+        if (i === att.currentIndex) b.classList.add("current");
+        if (item.flagged) b.classList.add("flagged");
+
+        if (att.mode === 1 && !att.submitted) {
+          if (item.selectedOptionId) b.classList.add("answered");
+        } else if (item.selectedOptionId && item.correctAnswer) {
+          b.classList.add(item.selectedOptionId === item.correctAnswer ? "is-correct" : "is-wrong");
+        }
+        b.onclick = () => {
+          att.currentIndex = i;
+          saveAttemptState(att);
+          renderQuizView();
+        };
+        pal.appendChild(b);
+      });
+    }
+
+    function openSubmitModal() {
+      const att = currentAttempt;
+      const answered = att.items.filter(i => i.selectedOptionId).length;
+      document.getElementById("submitSummaryText").textContent =
+        `Bạn đã trả lời ${answered}/${att.items.length} câu. Sau khi nộp, toàn bộ câu trả lời sẽ bị khóa.`;
+      document.getElementById("submitModal").classList.add("open");
+    }
+
+    function closeSubmitModal() {
+      document.getElementById("submitModal").classList.remove("open");
+    }
+
+    function confirmSubmitExam() {
+      currentAttempt.submitted = true;
+      currentAttempt.items.forEach(i => (i.locked = true));
+      saveAttemptState(currentAttempt);
+      closeSubmitModal();
+      finishAttempt();
+    }
+
+    function finishAttempt() {
+      hideAllViews();
+      const att = currentAttempt;
+      const stats = calculateScore(att);
+
+      document.getElementById("resultTitle").textContent = `Kết quả – ${MODES[att.mode].name}`;
+      document.getElementById("resultScope").textContent =
+        `Phạm vi: ${att.scopeLabel} · ID lượt: ${att.attemptId}`;
+
+      document.getElementById("resultStats").innerHTML = `
+        <div class="stat-box"><div class="val">${stats.totalQuestions}</div><div class="lbl">Tổng số câu</div></div>
+        <div class="stat-box"><div class="val" style="color:var(--ok)">${stats.correctCount}</div><div class="lbl">Số câu đúng</div></div>
+        <div class="stat-box"><div class="val" style="color:var(--bad)">${stats.wrongCount}</div><div class="lbl">Số câu sai</div></div>
+        <div class="stat-box"><div class="val">${stats.unansweredCount}</div><div class="lbl">Chưa trả lời</div></div>
+        <div class="stat-box"><div class="val">${stats.score}/${stats.totalQuestions}</div><div class="lbl">Tổng điểm</div></div>
+        <div class="stat-box"><div class="val">${stats.percentage.toFixed(1)}%</div><div class="lbl">Tỷ lệ chính xác</div></div>
+      `;
+
+      const backParts = document.getElementById("btnBackToParts");
+      if (att.mode === 1 || att.mode === 2) backParts.classList.remove("hidden");
+      else backParts.classList.add("hidden");
+
+      reviewExpanded = true;
+      renderReviewList();
+      document.getElementById("viewResult").classList.remove("hidden");
+    }
+
+    function toggleReviewList() {
+      reviewExpanded = !reviewExpanded;
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      const list = document.getElementById("reviewList");
+      if (!reviewExpanded) {
+        list.innerHTML = "";
+        return;
+      }
+      list.innerHTML = currentAttempt.items.map((item, idx) => {
+        const userAns = item.selectedOptionId || "Chưa trả lời";
+        const corrAns = item.correctAnswer || "Chưa có đáp án";
+        const status = item.needsReview
+          ? "Chưa xác thực"
+          : !item.selectedOptionId
+            ? "Chưa trả lời"
+            : item.selectedOptionId === item.correctAnswer ? "Đúng" : "Sai";
+        return `
+          <div class="review-item">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>Câu ${idx + 1} (Gốc #${item.originalIndex})</strong>
+              <span style="color:var(--muted);font-size:0.86rem;">${status}</span>
+            </div>
+            <p style="margin:6px 0;">${escapeHtml(item.question)}</p>
+            <div style="font-size:0.88rem;color:var(--muted);">
+              Bạn chọn: <strong>${userAns}</strong> · Đáp án đúng: <strong>${corrAns}</strong>
+            </div>
+            ${item.explanation ? `<div style="font-size:0.85rem;color:#cbd5e1;margin-top:4px;">${escapeHtml(item.explanation)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 4. NHẬP/XUẤT JSON & TIỆN ÍCH
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("btnHome").onclick = showHome;
+    document.getElementById("btnOpenImport").onclick = () => {
+      document.getElementById("jsonTextarea").value = JSON.stringify(questionBank, null, 2);
+      document.getElementById("ioModal").classList.add("open");
+    };
+    function closeIoModal() {
+      document.getElementById("ioModal").classList.remove("open");
+    }
+    function copyBankJson() {
+      navigator.clipboard?.writeText(document.getElementById("jsonTextarea").value);
+      alert("Đã sao chép JSON.");
+    }
+    function applyImportedJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonTextarea").value);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          alert("JSON phải là mảng câu hỏi không rỗng.");
+          return;
+        }
+        questionBank = parsed;
+        localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questionBank));
+        closeIoModal();
+        showHome();
+      } catch (e) {
+        alert("JSON không hợp lệ: " + e.message);
+      }
+    }
+    function resetBankDefault() {
+      questionBank = deepClone(RAW_QUESTION_BANK);
+      localStorage.removeItem(STORAGE_KEY_BANK);
+      document.getElementById("jsonTextarea").value = JSON.stringify(questionBank, null, 2);
+      showHome();
+    }
+
+    // Khởi tạo
+    showHome();
+  </script>
+</body>
+</html>
